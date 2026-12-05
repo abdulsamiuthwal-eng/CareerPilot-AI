@@ -1,0 +1,282 @@
+name: CareerPilot CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+env:
+  REGISTRY: ghcr.io
+  NAMESPACE: ${{ github.repository_owner }}
+  TAG: ${{ github.sha }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-backend:
+    name: Lint Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install black isort flake8 ruff mypy
+      - run: black --check backend/
+      - run: isort --check-only backend/
+      - run: flake8 backend/ --max-line-length=120 --exclude=alembic
+      - run: ruff check backend/
+      - run: mypy backend/app --ignore-missing-imports
+
+  lint-frontend:
+    name: Lint Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: careerpilot-frontend/package-lock.json
+      - run: npm ci
+        working-directory: careerpilot-frontend
+      - run: npm run lint
+        working-directory: careerpilot-frontend
+      - run: npx prettier --check "src/**/*.{ts,tsx,json,css}"
+        working-directory: careerpilot-frontend
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit Python dependencies
+        run: |
+          pip install pip-audit bandit safety
+          pip-audit -r backend/requirements.txt
+          bandit -r backend/app -f json -o bandit-report.json || true
+          safety check -r backend/requirements.txt || true
+      - name: Audit Node dependencies
+        run: |
+          cd careerpilot-frontend
+          npm audit --audit-level=high || true
+      - name: Secret scanning
+        uses: trufflesecurity/trufflehog@v3
+        with:
+          extra_args: --only-verified
+
+  test-backend:
+    name: Test Backend
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready -U test
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r backend/requirements.txt
+      - run: pip install pytest pytest-asyncio pytest-cov httpx
+      - run: |
+          cd backend
+          DATABASE_URL=postgresql+asyncpg://test:test@localhost:5432/test_db \
+          REDIS_URL=redis://localhost:6379/0 \
+          DEBUG=true \
+          pytest tests/ -v --cov=app --cov-report=xml --cov-report=term --timeout=60 -x
+        env:
+          DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/test_db
+          REDIS_URL: redis://localhost:6379/0
+      - uses: codecov/codecov-action@v4
+        with:
+          file: ./backend/coverage.xml
+          fail_ci_if_error: false
+
+  test-frontend:
+    name: Test Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: careerpilot-frontend/package-lock.json
+      - run: npm ci
+        working-directory: careerpilot-frontend
+      - run: npm run build
+        working-directory: careerpilot-frontend
+      - run: npm run test -- --coverage --watchAll=false
+        working-directory: careerpilot-frontend
+
+  docker-build:
+    name: Docker Build & Push
+    needs: [lint-backend, lint-frontend, test-backend, test-frontend, security-scan]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    strategy:
+      matrix:
+        service: [backend, frontend, celery-worker]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ matrix.service }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+            type=ref,event=tag
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/${{ matrix.service }}/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+  trivy-scan:
+    name: Container Security Scan
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    strategy:
+      matrix:
+        service: [backend, frontend, celery-worker]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ matrix.service }}:${{ env.TAG }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          vuln-type: os,library
+      - name: Upload Trivy results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: ${{ matrix.service }}
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: [docker-build, trivy-scan]
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+      - name: Deploy to staging
+        run: |
+          kubectl set image deployment/backend backend=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/backend:${{ env.TAG }} -n careerpilot-staging
+          kubectl set image deployment/frontend frontend=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/frontend:${{ env.TAG }} -n careerpilot-staging
+          kubectl set image deployment/celery-worker worker=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/celery-worker:${{ env.TAG }} -n careerpilot-staging
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/backend -n careerpilot-staging --timeout=300s
+          kubectl rollout status deployment/frontend -n careerpilot-staging --timeout=120s
+          kubectl rollout status deployment/celery-worker -n careerpilot-staging --timeout=300s
+
+  deploy-production:
+    name: Deploy to Production
+    needs: [deploy-staging]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG_PROD }}" | base64 -d > $HOME/.kube/config
+      - name: Deploy to production (rolling update)
+        run: |
+          kubectl set image deployment/backend backend=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/backend:${{ env.TAG }} -n careerpilot
+          kubectl set image deployment/frontend frontend=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/frontend:${{ env.TAG }} -n careerpilot
+          kubectl set image deployment/celery-worker worker=${{ env.REGISTRY }}/${{ env.NAMESPACE }}/celery-worker:${{ env.TAG }} -n careerpilot
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/backend -n careerpilot --timeout=300s
+          kubectl rollout status deployment/frontend -n careerpilot --timeout=120s
+          kubectl rollout status deployment/celery-worker -n careerpilot --timeout=300s
+      - name: Run DB migrations
+        run: |
+          kubectl exec deployment/backend -n careerpilot -- alembic upgrade head
+      - name: Post-deploy health check
+        run: |
+          curl -f https://api.careerpilot.ai/health
+          curl -f https://careerpilot.ai
+
+  notify:
+    name: Send Deployment Notification
+    needs: [deploy-production, deploy-staging]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Slack
+        uses: slackapi/slack-github-action@v1.26
+        with:
+          payload: |
+            {
+              "text": "CareerPilot: ${{ job.status == 'success' && '✅' || '❌' }} ${{ github.workflow }} - ${{ github.ref_name }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "${{ job.status == 'success' && '✅' || '❌' }} *CareerPilot Deployment*\nBranch: `${{ github.ref_name }}`\nCommit: `${{ github.sha }}`\nStatus: *${{ job.status }}*"
+                  }
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

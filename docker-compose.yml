@@ -1,0 +1,6 @@
+version: "3.9"
+
+name: careerpilot
+
+include:
+  - infra/docker/docker-compose.dev.yml

@@ -1,0 +1,81 @@
+version: "3.9"
+
+services:
+  postgres_test:
+    image: postgres:16-alpine
+    tmpfs: /var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: careerpilot_test
+      POSTGRES_PASSWORD: careerpilot_test_pass
+      POSTGRES_DB: careerpilot_test
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U careerpilot_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    command: >
+      -c fsync=off
+      -c full_page_writes=off
+      -c synchronous_commit=off
+      -c max_connections=100
+
+  redis_test:
+    image: redis:7-alpine
+    tmpfs: /data
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    command: redis-server --save "" --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru
+
+  chromadb_test:
+    image: chromadb/chroma:latest
+    tmpfs: /chroma/chroma
+    environment:
+      IS_PERSISTENT: "FALSE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    ports:
+      - "8001:8000"
+
+  test_runner:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/docker/backend/Dockerfile
+      target: backend-base
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        pytest tests/ -v --cov=. --cov-report=term --cov-report=xml --cov-report=html -x --timeout=60
+      "
+    environment:
+      DATABASE_URL: postgresql+asyncpg://careerpilot_test:careerpilot_test_pass@postgres_test:5432/careerpilot_test
+      REDIS_URL: redis://redis_test:6379/0
+      REDIS_SESSION_URL: redis://redis_test:6379/1
+      REDIS_CACHE_URL: redis://redis_test:6379/2
+      REDIS_QUEUE_URL: redis://redis_test:6379/3
+      CHROMA_DB_HOST: chromadb_test
+      CHROMA_DB_PORT: 8000
+      CHROMA_DB_IMPL: chromadb
+      SECRET_KEY: test-secret-key-not-for-production
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      ENVIRONMENT: test
+      DEBUG: "true"
+      LOG_LEVEL: WARNING
+      PYTHONDONTWRITEBYTECODE: 1
+    volumes:
+      - ../../backend:/app
+    depends_on:
+      postgres_test:
+        condition: service_healthy
+      redis_test:
+        condition: service_healthy
+      chromadb_test:
+        condition: service_started
+    profiles:
+      - test

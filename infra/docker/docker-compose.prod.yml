@@ -1,0 +1,374 @@
+version: "3.9"
+
+name: careerpilot-prod
+
+x-logging: &prod-logging
+  driver: "loki"
+  options:
+    loki-url: "http://loki:3100/loki/api/v1/push"
+    max-size: "50m"
+    max-file: "3"
+
+x-deploy: &default-deploy
+  restart_policy:
+    condition: any
+    delay: 5s
+    max_attempts: 3
+  update_config:
+    parallelism: 2
+    delay: 10s
+    order: start-first
+    failure_action: rollback
+  rollback_config:
+    parallelism: 2
+    order: stop-first
+
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: careerpilot-traefik
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.email=admin@careerpilot.ai"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      - "--accesslog=true"
+      - "--metrics.prometheus=true"
+      - "--api.dashboard=false"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.careerpilot.ai`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=auth"
+    deploy: *default-deploy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: careerpilot
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: careerpilot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    secrets:
+      - db_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U careerpilot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+    logging: *prod-logging
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - redisdata:/data
+      - ./infra/docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    secrets:
+      - redis_password
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "$$REDIS_PASSWORD", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      mode: replicated
+      replicas: 2
+      resources:
+        limits:
+          memory: 1G
+    logging: *prod-logging
+
+  backend:
+    image: ${REGISTRY:-ghcr.io}/${NAMESPACE:-careerpilot}/backend:${TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres:5432/careerpilot
+      DATABASE_READ_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres-replica:5432/careerpilot
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      SENTRY_DSN: ${SENTRY_DSN}
+    secrets:
+      - jwt_secret
+      - encryption_key
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      mode: replicated
+      replicas: 3
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    logging: *prod-logging
+
+  frontend:
+    image: ${REGISTRY:-ghcr.io}/${NAMESPACE:-careerpilot}/frontend:${TAG:-latest}
+    environment:
+      VITE_API_URL: https://api.careerpilot.ai
+      VITE_SENTRY_DSN: ${SENTRY_DSN}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      mode: replicated
+      replicas: 2
+      resources:
+        limits:
+          memory: 256M
+    logging: *prod-logging
+
+  celery-worker:
+    image: ${REGISTRY:-ghcr.io}/${NAMESPACE:-careerpilot}/celery-worker:${TAG:-latest}
+    command: celery -A app.core.celery_app worker -c 4 -Q default,ai,resume,ats,email --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres:5432/careerpilot
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    secrets:
+      - jwt_secret
+      - encryption_key
+    depends_on:
+      - redis
+      - rabbitmq
+    deploy:
+      mode: replicated
+      replicas: 3
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4G
+        reservations:
+          cpus: "1"
+          memory: 1G
+    logging: *prod-logging
+
+  celery-beat:
+    image: ${REGISTRY:-ghcr.io}/${NAMESPACE:-careerpilot}/celery-worker:${TAG:-latest}
+    command: celery -A app.core.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres:5432/careerpilot
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    secrets:
+      - jwt_secret
+    depends_on:
+      - redis
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 256M
+    logging: *prod-logging
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER_FILE: /run/secrets/rabbitmq_user
+      RABBITMQ_DEFAULT_PASS_FILE: /run/secrets/rabbitmq_password
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    secrets:
+      - rabbitmq_user
+      - rabbitmq_password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 512M
+    logging: *prod-logging
+
+  chromadb:
+    image: chromadb/chroma:latest
+    volumes:
+      - chromadata:/chroma/chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 2G
+    logging: *prod-logging
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: careerpilot
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_password
+    volumes:
+      - miniodata:/data
+    secrets:
+      - minio_password
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 1G
+    logging: *prod-logging
+
+  prometheus:
+    image: prom/prometheus:v2.54
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./infra/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheusdata:/prometheus
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 2G
+    logging: *prod-logging
+
+  grafana:
+    image: grafana/grafana:11.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafanadata:/var/lib/grafana
+      - ./infra/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infra/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    secrets:
+      - grafana_password
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 512M
+    logging: *prod-logging
+
+  loki:
+    image: grafana/loki:3.1
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./infra/logging/loki/loki.yml:/etc/loki/loki.yml:ro
+      - lokidata:/loki
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 2G
+    logging: *prod-logging
+
+  promtail:
+    image: grafana/promtail:3.1
+    command: -config.file=/etc/promtail/promtail.yml
+    volumes:
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - ./infra/logging/promtail/promtail.yml:/etc/promtail/promtail.yml:ro
+    deploy:
+      mode: global
+    logging: *prod-logging
+
+  sentry:
+    image: sentry:24.10
+    environment:
+      SENTRY_SECRET_KEY_FILE: /run/secrets/sentry_key
+      SENTRY_POSTGRES_HOST: postgres
+      SENTRY_DB_USER: sentry
+      SENTRY_DB_PASSWORD_FILE: /run/secrets/sentry_db_password
+      SENTRY_REDIS_HOST: redis
+    secrets:
+      - sentry_key
+      - sentry_db_password
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      mode: replicated
+      replicas: 1
+    logging: *prod-logging
+
+secrets:
+  db_password:
+    file: ./infra/secrets/db_password.txt
+  redis_password:
+    file: ./infra/secrets/redis_password.txt
+  jwt_secret:
+    file: ./infra/secrets/jwt_secret.txt
+  encryption_key:
+    file: ./infra/secrets/encryption_key.txt
+  rabbitmq_user:
+    file: ./infra/secrets/rabbitmq_user.txt
+  rabbitmq_password:
+    file: ./infra/secrets/rabbitmq_password.txt
+  minio_password:
+    file: ./infra/secrets/minio_password.txt
+  grafana_password:
+    file: ./infra/secrets/grafana_password.txt
+  sentry_key:
+    file: ./infra/secrets/sentry_key.txt
+  sentry_db_password:
+    file: ./infra/secrets/sentry_db_password.txt
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
+  chromadata:
+  miniodata:
+  prometheusdata:
+  grafanadata:
+  lokidata:
+  letsencrypt:
