@@ -103,6 +103,8 @@ Or use the root helper scripts on Windows:
 
 - [API Endpoint Reference](./infra/docs/API.md)
 - [Architecture & Infrastructure Overview](./infra/docs/ARCHITECTURE.md)
+- [Deployment Guide (Docker & Kubernetes)](./infra/docs/DEPLOYMENT.md)
+- [Observability, Logging & Backup Guide](./infra/docs/MONITORING.md)
 - [Backend Setup Guide](./backend/README.md)
 - [Frontend Setup Guide](./careerpilot-frontend/README.md)
 - [Contributing Guidelines](./CONTRIBUTING.md)

@@ -9,6 +9,8 @@ All notable repository, documentation, and tooling updates to **CareerPilot AI**
 - GitHub bug report, feature request, and pull request templates under `.github/`.
 - API endpoint reference documentation in [`infra/docs/API.md`](infra/docs/API.md).
 - Architecture and deployment overview in [`infra/docs/ARCHITECTURE.md`](infra/docs/ARCHITECTURE.md).
+- Docker and Kubernetes deployment guide in [`infra/docs/DEPLOYMENT.md`](infra/docs/DEPLOYMENT.md).
+- Observability, logging, and backup guide in [`infra/docs/MONITORING.md`](infra/docs/MONITORING.md).
 - Backend setup, database fallback, and test instructions in [`backend/README.md`](backend/README.md).
 
 ### Changed
