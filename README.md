@@ -91,9 +91,23 @@ npm run dev
 ```
 
 Or use the root helper scripts on Windows:
+- **One-Click Local Launcher:** Double-click `run.bat` (starts FastAPI + Vite and opens `http://localhost:5173` automatically once ready).
+- **Docker Workflow:**
 ```powershell
 .\run.ps1
 ```
+
+---
+
+## Documentation
+
+- [API Endpoint Reference](./infra/docs/API.md)
+- [Architecture & Infrastructure Overview](./infra/docs/ARCHITECTURE.md)
+- [Backend Setup Guide](./backend/README.md)
+- [Frontend Setup Guide](./careerpilot-frontend/README.md)
+- [Contributing Guidelines](./CONTRIBUTING.md)
+- [Security Policy](./SECURITY.md)
+- [Changelog](./CHANGELOG.md)
 
 ---
 
