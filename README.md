@@ -2,7 +2,7 @@
 
 Enterprise AI-powered career intelligence, ATS resume optimization, interview simulation, and career coaching platform built with **FastAPI**, **React 19**, **ChromaDB/FAISS**, **Redis**, **PostgreSQL**, and **Docker / Kubernetes** infrastructure.
 
----
+--
 
 ## Core Capabilities
 
