@@ -44,13 +44,13 @@ class TestRegister:
             accepted_terms=True,
         )
 
-        mock_db.execute = AsyncMock()
-        mock_db.execute.return_value.scalar_one_or_none = MagicMock(return_value=None)
+        existing_result = MagicMock()
+        existing_result.scalar_one_or_none = MagicMock(return_value=None)
 
         role = Role(name="user", id=uuid.uuid4())
-        role_result = AsyncMock()
+        role_result = MagicMock()
         role_result.scalar_one_or_none = MagicMock(return_value=role)
-        mock_db.execute.return_value = role_result
+        mock_db.execute = AsyncMock(side_effect=[existing_result, role_result])
 
         user, access_token, refresh_token = await auth_service.register(request)
 
