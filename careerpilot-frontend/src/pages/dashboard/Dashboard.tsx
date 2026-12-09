@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { GlassCard } from '@/components/ui/glass-card'
@@ -42,7 +41,6 @@ const recommendedJobs = [
 
 export function Dashboard() {
   const navigate = useNavigate()
-  const [selectedTimeframe, setSelectedTimeframe] = useState<'week' | 'month' | 'year'>('week')
 
   return (
     <motion.div

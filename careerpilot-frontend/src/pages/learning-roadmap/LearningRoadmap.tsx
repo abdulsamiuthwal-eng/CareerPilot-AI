@@ -21,7 +21,7 @@ const mockMilestones: Milestone[] = [
 ]
 
 export function LearningRoadmapPage() {
-  const [targetRole, setTargetRole] = useState('Senior Full Stack AI Developer')
+  const [targetRole] = useState('Senior Full Stack AI Developer')
   const [milestones, setMilestones] = useState<Milestone[]>(mockMilestones)
   const [isGenerating, setIsGenerating] = useState(false)
 

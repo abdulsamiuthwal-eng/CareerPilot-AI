@@ -1,9 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { GlassCard } from '@/components/ui/glass-card'
 import { GlassButton } from '@/components/ui/glass-button'
-import { cn } from '@/lib/utils'
-import { atsApi, resumeApi } from '@/lib/api'
 import toast from 'react-hot-toast'
 
 interface SectionData {
@@ -58,7 +55,6 @@ const mockReport: ATSReportData = {
 }
 
 export function ATSPage() {
-  const [loading, setLoading] = useState(false)
   const [report, setReport] = useState<ATSReportData | null>(mockReport)
   const [selectedResume, setSelectedResume] = useState('Senior_FullStack_Resume_v2.pdf')
   const [jdText, setJdText] = useState('')

@@ -132,7 +132,7 @@ class AuthService:
                 user.locked_until = None
 
         if not user.hashed_password or not verify_password(request.password, user.hashed_password):
-            user.failed_login_attempts += 1
+            user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
             if user.failed_login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
                 user.is_locked = True
                 user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCOUNT_LOCKOUT_MINUTES)

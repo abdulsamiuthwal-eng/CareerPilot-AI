@@ -20,7 +20,7 @@ export function ResumePage() {
   const [selectedResume, setSelectedResume] = useState<ResumeItem | null>(null)
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [analysis, setAnalysis] = useState<any>(null)
+  const [, setAnalysis] = useState<any>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {

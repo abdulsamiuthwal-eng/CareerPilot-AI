@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 import { GlassButton } from '@/components/ui/glass-button'
 import { cn } from '@/lib/utils'
@@ -9,7 +8,6 @@ export function SettingsPage() {
   const [activeTab, setActiveTab] = useState<'account' | 'security' | 'notifications' | 'api'>('account')
   const [twoFactor, setTwoFactor] = useState(true)
   const [emailAlerts, setEmailAlerts] = useState(true)
-  const [themeMode, setThemeMode] = useState<'dark' | 'glass'>('dark')
   const [isSaving, setIsSaving] = useState(false)
 
   const handleSaveSettings = () => {

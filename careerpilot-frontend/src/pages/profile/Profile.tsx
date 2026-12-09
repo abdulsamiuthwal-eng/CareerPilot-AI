@@ -1,15 +1,13 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 import { GlassButton } from '@/components/ui/glass-button'
-import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
 
 export function ProfilePage() {
   const [name, setName] = useState('Admin User')
   const [headline, setHeadline] = useState('Senior Full Stack & AI Systems Architect')
-  const [email, setEmail] = useState('admin@careerpilot.ai')
-  const [location, setLocation] = useState('San Francisco, CA (Remote)')
+  const [email] = useState('admin@careerpilot.ai')
+  const [location] = useState('San Francisco, CA (Remote)')
   const [bio, setBio] = useState('Passionate about building scalable AI-driven applications, clean UI interfaces, and high-performance cloud architectures.')
   const [isSaving, setIsSaving] = useState(false)
 

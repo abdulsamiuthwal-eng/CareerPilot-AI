@@ -31,20 +31,20 @@ class JDAnalyzer:
     EMAIL_PATTERN = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
 
     SKILL_EXTRACTION_PATTERNS = [
-        r"(?:required|preferred|must-have|nice-to-have)\s*(?:skills|qualifications|technologies|experience)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:))",
+        r"(?:required|preferred|must-have|nice-to-have)\s*(?:skills|qualifications|technologies|experience)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:)|$)",
     ]
 
     RESPONSIBILITIES_PATTERNS = [
-        r"(?:responsibilities|duties|what you'?ll?\s*(?:do|be\s+doing)|key\s+responsibilities|role\s*&?\s*responsibilities)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:))",
+        r"(?:responsibilities|duties|what you'?ll?\s*(?:do|be\s+doing)|key\s+responsibilities|role\s*&?\s*responsibilities)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:)|$)",
     ]
 
     QUALIFICATIONS_PATTERNS = [
-        r"(?:qualifications|requirements|what you'?ll?\s+need|requirements?\s*&?\s*qualifications|skills\s*&?\s*qualifications|you have)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:))",
+        r"(?:qualifications|requirements|what you'?ll?\s+need|requirements?\s*&?\s*qualifications|skills\s*&?\s*qualifications|you have)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:)|$)",
     ]
 
     EDUCATION_PATTERNS = [
         r"(?:education|degree|educational)\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:))",
-        r"(?:B\.?\s*[A-Z]\.?|M\.?\s*[A-Z]\.?|PhD|Bachelor|Master|Doctorate|BS|BA|MS|MA|B\.Tech|M\.Tech)[^.]*\.?",
+        r"\b(?:B\.?\s*[A-Z]\.?|M\.?\s*[A-Z]\.?|PhD|Bachelor(?:'s)?|Master(?:'s)?|Doctorate|BS|BA|MS|MA|B\.Tech|M\.Tech)\b[^.\n]*\.?",
     ]
 
     EXPERIENCE_PATTERNS = [
@@ -78,7 +78,8 @@ class JDAnalyzer:
         for regex, _ in patterns:
             m = regex.search(text)
             if m:
-                result = m.group(1).strip()
+                group_idx = 1 if m.lastindex else 0
+                result = m.group(group_idx).strip()
                 if result:
                     return result
         return None
@@ -121,7 +122,7 @@ class JDAnalyzer:
             if re.search(r'\b' + re.escape(skill) + r'\b', text, re.IGNORECASE):
                 required_skills.add(skill)
         # Some are preferred
-        pref_patterns = [r"(?:preferred|nice.to.have|bonus|good.to.have)\s*(?:skills?|qualifications?|experience)?\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:))"]
+        pref_patterns = [r"(?:preferred|nice.to.have|bonus|good.to.have)\s*(?:skills?|qualifications?|experience)?\s*:?\s*([\s\S]+?)(?:\n\s*\n|\n(?=[A-Z][a-z]+:)|$)"]
         for p in pref_patterns:
             pref_match = re.search(p, text, re.IGNORECASE | re.DOTALL)
             if pref_match:
