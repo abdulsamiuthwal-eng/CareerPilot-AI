@@ -5,6 +5,8 @@ All notable repository, documentation, and tooling updates to **CareerPilot AI**
 ## [Unreleased]
 
 ### Added
+- `backend/pytest.ini` enabling `pytest-asyncio` auto mode (`asyncio_mode = auto`) so all async tests run instead of skipping.
+- Unit and API test coverage in [`backend/tests/test_ats_and_api.py`](backend/tests/test_ats_and_api.py) for `ScoringEngine`, `JDAnalyzer`, JWT/password security helpers, and FastAPI health routes.
 - `.gitattributes` and `.editorconfig` for consistent line endings and formatting across Windows and Unix environments.
 - GitHub bug report, feature request, and pull request templates under `.github/`.
 - API endpoint reference documentation in [`infra/docs/API.md`](infra/docs/API.md).
@@ -12,6 +14,11 @@ All notable repository, documentation, and tooling updates to **CareerPilot AI**
 - Docker and Kubernetes deployment guide in [`infra/docs/DEPLOYMENT.md`](infra/docs/DEPLOYMENT.md).
 - Observability, logging, and backup guide in [`infra/docs/MONITORING.md`](infra/docs/MONITORING.md).
 - Backend setup, database fallback, and test instructions in [`backend/README.md`](backend/README.md).
+
+### Fixed
+- Guarded `AuthService.login` against `None` `failed_login_attempts` counters and fixed `test_register_success` mock sequencing in `backend/tests/test_auth.py`.
+- Fixed `JDAnalyzer` degree regex word boundaries, `_first_match` non-capturing fallback, end-of-string section matching, and `ScoringEngine` defensive weight copying and `[0, 1]` score clamping.
+- Removed 37 unused imports and dead state variables flagged by `oxlint` across frontend pages and layout components.
 
 ### Changed
 - Consolidated Windows startup scripts into a single one-click [`run.bat`](run.bat) launcher that validates dependencies, clears stale listeners on ports `8000`/`5173`, waits for health readiness, and opens the application in the browser.

@@ -47,6 +47,8 @@ API documentation endpoints:
 
 ## Running Tests
 
+Async test execution (`asyncio_mode = auto`) is configured in [`pytest.ini`](pytest.ini), covering authentication flows, ATS scoring, JD extraction, security helpers, and FastAPI health routes:
+
 ```bash
 pytest tests/ -v
 ```
