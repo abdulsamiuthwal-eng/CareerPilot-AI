@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { cn } from '@/lib/utils'
 
 export function FloatingAI() {
   const [isOpen, setIsOpen] = useState(false)

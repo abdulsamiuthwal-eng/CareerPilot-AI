@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 import { GlassButton } from '@/components/ui/glass-button'
 import { cn } from '@/lib/utils'
@@ -58,7 +57,6 @@ const mockJobs: JobListing[] = [
 ]
 
 export function JobMatchingPage() {
-  const [userSkills, setUserSkills] = useState('React, TypeScript, TailwindCSS, Python, FastAPI, PostgreSQL, System Design')
   const [customJd, setCustomJd] = useState('')
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(mockJobs[0])
   const [filterQuery, setFilterQuery] = useState('')
