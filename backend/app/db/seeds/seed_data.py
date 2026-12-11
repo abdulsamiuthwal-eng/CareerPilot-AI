@@ -6,6 +6,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import settings
 from app.core.database import async_session_factory
 from app.models.user import User, Role, Permission, SecuritySettings, NotificationPreference, UserStatus, AuthProvider
 from app.models.system import AppSetting, SystemConfig, DataRetentionPolicy, ConfigType, MaintenanceStatus
@@ -165,6 +166,13 @@ async def seed_retention_policies(db: AsyncSession):
 
 
 async def seed_default_user(db: AsyncSession):
+    if (
+        settings.ENVIRONMENT.strip().casefold() not in {"dev", "development"}
+        or not settings.DEBUG
+    ):
+        logger.info("Skipping demo user seed outside debug development")
+        return
+
     existing = await db.execute(
         select(User).where(User.email == "test@careerpilot.ai")
     )
@@ -192,7 +200,7 @@ async def seed_default_user(db: AsyncSession):
     notification_prefs = NotificationPreference(user_id=user.id)
     db.add(notification_prefs)
     await db.commit()
-    logger.info("Default test user created: test@careerpilot.ai / Test@123")
+    logger.info("Development demo user created: test@careerpilot.ai")
 
 
 async def seed_all():
@@ -201,7 +209,11 @@ async def seed_all():
             await seed_roles_permissions(db)
             await seed_settings(db)
             await seed_retention_policies(db)
-            await seed_default_user(db)
+            if (
+                settings.ENVIRONMENT.strip().casefold() in {"dev", "development"}
+                and settings.DEBUG
+            ):
+                await seed_default_user(db)
             logger.info("All seed data applied successfully")
         except Exception as e:
             await db.rollback()
