@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import List, Optional
+
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
-from pydantic import Field
 
 
 class Settings(BaseSettings):
@@ -45,7 +47,8 @@ class Settings(BaseSettings):
     CHROMA_EMBEDDING_FUNCTION: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     # JWT
-    JWT_SECRET_KEY: str = Field(default="change-me-in-production")
+    JWT_SECRET_KEY: str = Field(default="")
+    JWT_SECRET_KEY_FILE: Optional[str] = None
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -55,7 +58,8 @@ class Settings(BaseSettings):
     # Security
     BCRYPT_ROUNDS: int = 12
     CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://localhost:3000"]
-    ENCRYPTION_KEY: str = Field(default="change-me-in-production")
+    ENCRYPTION_KEY: str = Field(default="")
+    ENCRYPTION_KEY_FILE: Optional[str] = None
 
     # Rate Limiting
     RATE_LIMIT_ENABLED: bool = True
@@ -145,5 +149,48 @@ class Settings(BaseSettings):
 
     model_config = {"env_file": ".env", "case_sensitive": True}
 
+    @model_validator(mode="after")
+    def load_secret_files(self):
+        for secret_name in ("JWT_SECRET_KEY", "ENCRYPTION_KEY"):
+            secret_file = getattr(self, f"{secret_name}_FILE")
+            if not secret_file:
+                continue
+            try:
+                secret_value = Path(secret_file).read_text(encoding="utf-8").strip()
+            except OSError as exc:
+                raise ValueError(
+                    f"Unable to read {secret_name} from its configured secret file"
+                ) from exc
+            if not secret_value:
+                raise ValueError(f"{secret_name} secret file is empty")
+            setattr(self, secret_name, secret_value)
+        return self
+
 
 settings = Settings()
+
+
+def validate_startup_configuration(config: Settings = settings) -> None:
+    if (
+        config.ENVIRONMENT.strip().casefold() not in {"prod", "production"}
+        and config.DEBUG
+    ):
+        return
+
+    secret = config.JWT_SECRET_KEY
+    placeholders = {
+        "change-me-in-production",
+        "your-super-secret-key-change-in-production",
+        "secret",
+        "changeme",
+        "password",
+    }
+    if (
+        len(secret.encode("utf-8")) < 32
+        or len(set(secret)) < 8
+        or secret.casefold() in placeholders
+    ):
+        raise ValueError(
+            "Production requires JWT_SECRET_KEY to contain at least 32 bytes "
+            "of non-placeholder secret material"
+        )
