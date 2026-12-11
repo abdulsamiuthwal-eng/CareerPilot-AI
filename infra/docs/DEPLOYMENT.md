@@ -20,9 +20,11 @@ Or on Windows using PowerShell helper [`run.ps1`](../../run.ps1):
 ```
 
 ### Production Stack (`infra/docker/docker-compose.prod.yml`)
-Configured with Traefik v3.1 (`80`/`443` HTTPS redirection + Let's Encrypt ACME), Docker secrets under `infra/secrets/`, and Loki log driver shipping to `http://loki:3100/loki/api/v1/push`.
+Configured with Traefik v3.1 (`80`/`443` HTTPS redirection + Let's Encrypt ACME), Docker secrets mounted under `/run/secrets/`, and Loki log driver shipping to `http://loki:3100/loki/api/v1/push`.
 
-> **Important:** Replace all placeholder values in `infra/secrets/` (`db_password.txt`, `encryption_key.txt`, `jwt_secret.txt`, `redis_password.txt`, `grafana_password.txt`, `minio_password.txt`, `rabbitmq_password.txt`, `sentry_db_password.txt`, `sentry_key.txt`) before deploying.
+Create the secret files referenced by the Compose file from your secret manager before deploying. Keep them outside version control; the `infra/secrets/` directory is ignored. For example, generate a JWT signing secret locally with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and store it as `infra/secrets/jwt_secret.txt`. The backend reads the mounted file through `JWT_SECRET_KEY_FILE`; production startup refuses missing or weak values. Do not copy secret values into Compose or `.env` files.
+
+Credentials previously present in the repository must be rotated immediately. This change removes them from the current tree but does not rewrite Git history, so old revisions may still contain the exposed values.
 
 ### Test Stack (`infra/docker/docker-compose.test.yml`)
 
