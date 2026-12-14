@@ -4,29 +4,39 @@ management, skill matching, and report generation.
 """
 
 import uuid
-from typing import List, Optional
-from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.exceptions import NotFoundException, ValidationException
 from app.models.ats import (
-    ATSReport, ATSScore, JobDescription,
-    MatchedSkill, MissingSkill,
-    ResumeRecommendation,
+    ATSReport,
     ATSStatus,
+    JobDescription,
+    MatchedSkill,
+    MissingSkill,
+    ResumeRecommendation,
 )
 from app.schemas.ats import (
-    ATSAnalyzeRequest, ATSAnalyzeResponse, ATSReportResponse,
-    ATSReportListResponse, ATSReportListItem, ATSMatchRequest,
-    ATSRankingResponse, ResumeRankingItem, ATSExportRequest,
-    ATSExportResponse, ATSSkillsResponse, SkillCategoryResponse,
-    ATSRecommendationsListResponse, RecommendationResponse,
-    JobDescriptionCreate, JobDescriptionResponse,
+    ATSAnalyzeRequest,
+    ATSAnalyzeResponse,
+    ATSExportRequest,
+    ATSExportResponse,
+    ATSMatchRequest,
+    ATSRankingResponse,
+    ATSRecommendationsListResponse,
+    ATSReportListItem,
+    ATSReportListResponse,
+    ATSReportResponse,
     ATSScoreResponse,
+    ATSSkillsResponse,
+    JobDescriptionCreate,
+    JobDescriptionResponse,
+    RecommendationResponse,
+    ResumeRankingItem,
+    SkillCategoryResponse,
 )
 from app.services.ats.service import ats_service
 

@@ -1,31 +1,44 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Request, Header
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db, async_session_factory
+from app.core.database import get_db
 from app.core.dependencies import get_current_user, get_optional_user
 from app.core.exceptions import AppException
-from app.services.auth import AuthService
-from app.schemas.auth import (
-    RegisterRequest, RegisterResponse,
-    LoginRequest, LoginResponse, TokenResponse,
-    RefreshRequest, RefreshResponse,
-    LogoutRequest, LogoutResponse,
-    VerifyEmailRequest, VerifyEmailResponse,
-    ResendVerificationRequest, ResendVerificationResponse,
-    ForgotPasswordRequest, ForgotPasswordResponse,
-    ResetPasswordRequest, ResetPasswordResponse,
-    ChangePasswordRequest, ChangePasswordResponse,
-    ChangeEmailRequest, ChangeEmailResponse,
-    UpdateProfileRequest, UpdateProfileResponse,
-    UserResponse,
-    SessionResponse, SessionsListResponse,
-    SecuritySettingsResponse, UpdateSecuritySettingsRequest,
-    NotificationPreferencesResponse, UpdateNotificationPreferencesRequest,
-    SuccessResponse,
-)
 from app.models.user import User
+from app.schemas.auth import (
+    ChangeEmailRequest,
+    ChangeEmailResponse,
+    ChangePasswordRequest,
+    ChangePasswordResponse,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    LoginRequest,
+    LoginResponse,
+    LogoutRequest,
+    LogoutResponse,
+    NotificationPreferencesResponse,
+    RefreshRequest,
+    RefreshResponse,
+    RegisterRequest,
+    RegisterResponse,
+    ResendVerificationRequest,
+    ResendVerificationResponse,
+    ResetPasswordRequest,
+    ResetPasswordResponse,
+    SecuritySettingsResponse,
+    SessionResponse,
+    SessionsListResponse,
+    SuccessResponse,
+    UpdateNotificationPreferencesRequest,
+    UpdateProfileRequest,
+    UpdateSecuritySettingsRequest,
+    UserResponse,
+    VerifyEmailRequest,
+    VerifyEmailResponse,
+)
+from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 

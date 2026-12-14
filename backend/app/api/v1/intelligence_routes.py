@@ -1,25 +1,19 @@
-import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from pydantic import BaseModel, Field
 
-from app.core.database import get_db
 from app.core.dependencies import get_current_user
-from app.core.exceptions import NotFoundException, ValidationException
 from app.models.user import User
-
+from app.services.analytics.analytics_service import analytics_service
 from app.services.coach.coach_service import career_coach_service
 from app.services.interview.interview_service import mock_interview_service
-from app.services.voice.voice_service import voice_service
-from app.services.roadmap.roadmap_service import roadmap_service
 from app.services.job_match.job_match_service import job_match_service
-from app.services.recommendations.recommendation_service import recommendation_service
-from app.services.analytics.analytics_service import analytics_service
-from app.services.rag.retriever import rag_retriever
 from app.services.rag.document_processor import document_processor
-
-from pydantic import BaseModel, Field
+from app.services.rag.retriever import rag_retriever
+from app.services.recommendations.recommendation_service import recommendation_service
+from app.services.roadmap.roadmap_service import roadmap_service
+from app.services.voice.voice_service import voice_service
 
 router = APIRouter(prefix="/ai", tags=["AI Intelligence"])
 
