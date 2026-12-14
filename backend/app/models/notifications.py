@@ -1,17 +1,20 @@
-import uuid
-from datetime import datetime, timezone
-from typing import Optional, List
+import enum
+from datetime import datetime
+from typing import List, Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Text,
-    Enum as SAEnum, JSON,
+    JSON,
+    Boolean,
+    DateTime,
+    String,
+    Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.mixins import PrimaryKeyMixin, TimestampMixin, TenantMixin
-import enum
+from app.models.mixins import PrimaryKeyMixin, TenantMixin, TimestampMixin
 
 
 class NotificationChannel(str, enum.Enum):

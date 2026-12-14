@@ -1,11 +1,9 @@
 import json
 import logging
 import pickle
-from datetime import timedelta
-from typing import Any, Optional, Callable
 from functools import wraps
+from typing import Any, Callable, Optional
 
-import redis.asyncio as aioredis
 from redis.asyncio import Redis as AsyncRedis
 from redis.asyncio.connection import ConnectionPool
 

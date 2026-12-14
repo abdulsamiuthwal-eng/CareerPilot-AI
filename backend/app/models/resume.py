@@ -1,16 +1,24 @@
+import enum
 import uuid
 from datetime import datetime, timezone
-from typing import Optional, List
+from typing import List, Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Text,
-    Enum as SAEnum, Float, JSON, BigInteger
+    JSON,
+    BigInteger,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
 )
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
 
 from app.core.database import Base
-import enum
 
 
 class ProcessingStatus(str, enum.Enum):

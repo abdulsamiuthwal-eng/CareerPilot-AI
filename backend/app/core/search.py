@@ -1,9 +1,8 @@
-from typing import Optional, List, Tuple
+from typing import List, Optional, Tuple
 
-from sqlalchemy import text, func, or_
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Select
-
 
 FTS_CONFIG = "english"
 
@@ -60,7 +59,8 @@ async def search_entities(
     offset: int = 0,
     additional_filters: Optional[List] = None,
 ) -> Tuple[List, int, dict]:
-    from sqlalchemy import select, func as sa_func
+    from sqlalchemy import func as sa_func
+    from sqlalchemy import select
 
     fts_condition, params = build_fts_query([], columns, query)
 

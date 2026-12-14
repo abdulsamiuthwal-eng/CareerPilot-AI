@@ -1,17 +1,23 @@
+import enum
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Text,
-    Enum as SAEnum, JSON, BigInteger,
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.mixins import PrimaryKeyMixin, TimestampMixin
-import enum
 
 
 class ActivityType(str, enum.Enum):
