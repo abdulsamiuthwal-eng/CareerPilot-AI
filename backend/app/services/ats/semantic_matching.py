@@ -7,8 +7,8 @@ external embedding models are unavailable. Designed to swap in
 SentenceTransformers or OpenAI embeddings when configured.
 """
 
-import re
 import math
+import re
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 

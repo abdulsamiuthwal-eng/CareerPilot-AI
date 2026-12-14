@@ -4,8 +4,8 @@ skills, and generates confidence scores per category.
 """
 
 import re
-from typing import Dict, List, Set, Tuple, Optional
 from collections import defaultdict
+from typing import Dict, List, Set, Tuple
 
 from app.services.ats.knowledge_base import SKILL_CATEGORY_MAP, TECHNOLOGY_SYNONYMS
 

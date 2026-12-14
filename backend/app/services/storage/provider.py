@@ -3,17 +3,13 @@ Enterprise file storage service supporting multiple providers.
 Local (dev), AWS S3, Google Cloud Storage, Azure Blob Storage, MinIO.
 """
 
-import os
-import shutil
 import hashlib
+import os
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Optional, BinaryIO, Tuple
 from abc import ABC, abstractmethod
+from datetime import datetime, timezone
 from pathlib import Path
-
-from app.core.config import settings
-
+from typing import Optional, Tuple
 
 STORAGE_BASE = Path("storage")
 UPLOAD_DIR = STORAGE_BASE / "uploads"

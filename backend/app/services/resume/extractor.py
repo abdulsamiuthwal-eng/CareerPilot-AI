@@ -4,8 +4,7 @@ Extracts structured data from cleaned resume text.
 """
 
 import re
-from typing import Dict, List, Optional, Tuple
-from datetime import datetime
+from typing import Dict, List, Optional
 
 
 class InformationExtractor:

@@ -1,7 +1,8 @@
-from typing import List, Optional, Dict, Any
+from typing import Dict, List
+
+from app.services.rag.document_processor import DocumentChunk
 from app.services.rag.embeddings import EmbeddingFactory
 from app.services.rag.vector_store import VectorStoreFactory
-from app.services.rag.document_processor import DocumentChunk
 
 
 class RAGRetriever:

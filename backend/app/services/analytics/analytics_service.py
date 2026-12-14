@@ -1,7 +1,5 @@
-import json
 import time
-from typing import Optional, Dict, Any
-from datetime import datetime, timezone, timedelta
+from typing import Any, Dict
 
 from app.services.ai.base_service import AIBaseService
 

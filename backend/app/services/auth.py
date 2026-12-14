@@ -1,34 +1,48 @@
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Tuple, List
-import uuid
 import logging
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, or_, and_
 from sqlalchemy.orm import selectinload
 
-from app.models.user import (
-    User, Session, OAuthAccount, LoginHistory, AuditLog,
-    Role, Permission, SecuritySettings, NotificationPreference,
-    UserStatus, AuthProvider,
-)
-from app.core.security import (
-    hash_password, verify_password, validate_password_strength,
-    is_common_password, create_access_token, create_refresh_token,
-    decode_token, create_verification_token, create_password_reset_token,
-    generate_token,
-)
 from app.core.config import settings
 from app.core.exceptions import (
-    ConflictException, UnauthorizedException, ForbiddenException,
-    NotFoundException, AccountLockedException, EmailNotVerifiedException,
-    TokenExpiredException, TokenRevokedException, RateLimitException,
+    AccountLockedException,
+    ConflictException,
+    EmailNotVerifiedException,
+    ForbiddenException,
+    NotFoundException,
+    TokenRevokedException,
+    UnauthorizedException,
+)
+from app.core.security import (
+    create_access_token,
+    create_password_reset_token,
+    create_refresh_token,
+    create_verification_token,
+    decode_token,
+    hash_password,
+    is_common_password,
+    validate_password_strength,
+    verify_password,
+)
+from app.models.user import (
+    AuditLog,
+    LoginHistory,
+    NotificationPreference,
+    Role,
+    SecuritySettings,
+    Session,
+    User,
+    UserStatus,
 )
 from app.schemas.auth import (
-    RegisterRequest, LoginRequest, UserResponse, TokenResponse,
-    UpdateProfileRequest, SessionResponse,
+    LoginRequest,
+    RegisterRequest,
+    UpdateProfileRequest,
 )
 
 

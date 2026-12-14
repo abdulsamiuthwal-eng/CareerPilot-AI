@@ -1,6 +1,5 @@
-import json
 import time
-from typing import Optional, List, Dict, Any
+from typing import Any, Dict
 
 from app.services.ai.base_service import AIBaseService
 

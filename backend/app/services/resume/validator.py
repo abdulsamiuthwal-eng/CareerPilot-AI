@@ -3,9 +3,8 @@ File validation service.
 Validates file types, sizes, and integrity before processing.
 """
 
-from typing import Tuple, Optional
 from pathlib import Path
-
+from typing import Optional, Tuple
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 SUPPORTED_MIME_TYPES = {

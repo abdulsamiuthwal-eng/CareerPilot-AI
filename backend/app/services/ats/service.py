@@ -5,43 +5,51 @@ experience/education/project/cert analysis, formatting/grammar/readability,
 achievement detection, missing skills, recommendations, scoring, report.
 """
 
-import uuid
 import time
-from typing import Optional, Dict, List, Tuple
-from datetime import datetime, timezone
+import uuid
+from typing import Dict, List, Optional, Tuple
 
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, desc
 
 from app.models.ats import (
-    ATSReport, ATSScore, JobDescription, Keyword,
-    MatchedSkill, MissingSkill, ProjectScore,
-    FormattingIssue, GrammarIssue, ReadabilityMetric,
+    ATSReport,
+    ATSScore,
+    ATSStatus,
+    FormattingIssue,
+    GrammarIssue,
+    JobDescription,
+    Keyword,
+    KeywordType,
+    MatchedSkill,
+    MissingSkill,
+    ProjectScore,
+    ReadabilityMetric,
     ResumeRecommendation,
-    ATSStatus, KeywordType, SkillCategory,
+    SkillCategory,
 )
 from app.models.resume import Resume
 from app.schemas.ats import (
-    JobDescriptionCreate, ATSReportResponse, ATSScoreResponse,
-    ATSReportListItem,
-)
-
-from app.services.ats.jd_analyzer import jd_analyzer
-from app.services.ats.keyword_intelligence import keyword_intelligence
-from app.services.ats.semantic_matching import semantic_matcher
-from app.services.ats.skill_matcher import skill_matcher
-from app.services.ats.experience_analysis import experience_analyzer
-from app.services.ats.education_analysis import education_analyzer
-from app.services.ats.project_analysis import project_analyzer
-from app.services.ats.certification_analysis import certification_analyzer
-from app.services.ats.formatting_analysis import (
-    formatting_analyzer, grammar_analyzer, readability_analyzer,
+    JobDescriptionCreate,
 )
 from app.services.ats.achievement_detection import achievement_detector
+from app.services.ats.certification_analysis import certification_analyzer
+from app.services.ats.education_analysis import education_analyzer
+from app.services.ats.experience_analysis import experience_analyzer
+from app.services.ats.formatting_analysis import (
+    formatting_analyzer,
+    grammar_analyzer,
+    readability_analyzer,
+)
+from app.services.ats.jd_analyzer import jd_analyzer
+from app.services.ats.keyword_intelligence import keyword_intelligence
 from app.services.ats.missing_skills import missing_skills_engine
+from app.services.ats.project_analysis import project_analyzer
 from app.services.ats.recommendations import recommendations_engine
-from app.services.ats.scoring_engine import scoring_engine
 from app.services.ats.report_generator import report_generator
+from app.services.ats.scoring_engine import scoring_engine
+from app.services.ats.semantic_matching import semantic_matcher
+from app.services.ats.skill_matcher import skill_matcher
 
 
 class ATSService:

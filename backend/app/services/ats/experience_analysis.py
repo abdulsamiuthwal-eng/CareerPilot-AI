@@ -3,9 +3,8 @@ Experience Analysis — evaluates total, relevant, industry experience,
 career growth, employment gaps, and job stability.
 """
 
-import re
-from typing import Optional, List, Dict
 from datetime import datetime
+from typing import Dict, List, Optional
 
 
 class ExperienceAnalyzer:

@@ -4,10 +4,9 @@ from job descriptions and resume text.
 """
 
 import re
-from typing import Dict, List, Set, Tuple
-from collections import Counter
+from typing import Dict, List, Tuple
 
-from app.services.ats.knowledge_base import TECHNOLOGY_SYNONYMS, SKILL_CATEGORY_MAP
+from app.services.ats.knowledge_base import SKILL_CATEGORY_MAP, TECHNOLOGY_SYNONYMS
 
 
 class KeywordIntelligence:
