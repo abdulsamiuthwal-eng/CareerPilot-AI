@@ -1,29 +1,43 @@
-from typing import Optional, List
-from pathlib import Path
+from typing import Optional
 
-from fastapi import APIRouter, Depends, UploadFile, File, Form, Query, HTTPException, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.exceptions import AppException
 from app.models.user import User
-from app.services.resume import ResumeService
 from app.schemas.resume import (
-    ResumeUploadResponse, ResumeDetailResponse, ResumeListItem,
-    ResumeListResponse, ResumeUpdateRequest,
-    ResumeVersionResponse, ResumeVersionListResponse,
-    ResumeSearchRequest, ResumeSearchResponse,
-    CompareRequest, CompareResponse,
+    DeleteResponse,
     ProcessingStatusResponse,
-    ExportRequest, ExportResponse,
-    DeleteResponse, ErrorResponse,
-    ResumeSectionResponse, ResumeSkillResponse,
-    ResumeExperienceResponse, ResumeEducationResponse,
-    ResumeProjectResponse, ResumeCertificateResponse,
-    ResumeLanguageResponse, ResumeAnalyticsResponse,
+    ResumeAnalyticsResponse,
+    ResumeCertificateResponse,
+    ResumeDetailResponse,
+    ResumeEducationResponse,
+    ResumeExperienceResponse,
+    ResumeLanguageResponse,
+    ResumeListItem,
+    ResumeListResponse,
+    ResumeProjectResponse,
+    ResumeSearchRequest,
+    ResumeSearchResponse,
+    ResumeSectionResponse,
+    ResumeSkillResponse,
+    ResumeUpdateRequest,
+    ResumeUploadResponse,
+    ResumeVersionListResponse,
+    ResumeVersionResponse,
 )
-from app.services.storage.provider import STORAGE_BASE
+from app.services.resume import ResumeService
 
 router = APIRouter(prefix="/resume", tags=["Resume"])
 
@@ -356,6 +370,7 @@ async def get_processing_status(
     service = ResumeService(db)
     resume = await service.get_resume(resume_id, str(current_user.id))
     from sqlalchemy import select
+
     from app.models.resume import ResumeProcessingJob
     result = await db.execute(
         select(ResumeProcessingJob)

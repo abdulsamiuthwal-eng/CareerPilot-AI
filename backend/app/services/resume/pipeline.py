@@ -4,12 +4,18 @@ Stages: validation → extraction → cleaning → section detection → metadat
 """
 
 import logging
-from typing import Dict, Optional
 from datetime import datetime, timezone
+from typing import Dict
 
-from app.models.resume import Resume, ResumeProcessingJob, ResumeSection, ResumeSkill, ProcessingStatus
-from app.services.resume.parser import DocumentParser, TextCleaner, SectionDetector
+from app.models.resume import (
+    ProcessingStatus,
+    Resume,
+    ResumeProcessingJob,
+    ResumeSection,
+    ResumeSkill,
+)
 from app.services.resume.extractor import InformationExtractor
+from app.services.resume.parser import DocumentParser, SectionDetector, TextCleaner
 from app.services.resume.validator import validate_file
 
 logger = logging.getLogger(__name__)

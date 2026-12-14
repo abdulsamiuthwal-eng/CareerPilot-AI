@@ -1,12 +1,10 @@
-import uuid
 import json
+import uuid
 from abc import ABC, abstractmethod
-from typing import List, Optional, Dict, Any, Tuple
 from pathlib import Path
+from typing import Dict, List
 
 import numpy as np
-
-from app.services.rag.embeddings import EmbeddingFactory, embedding_service as default_embedding
 
 
 class VectorStore(ABC):

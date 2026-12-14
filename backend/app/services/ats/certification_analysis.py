@@ -3,8 +3,8 @@ Certification Analysis — evaluates professional certifications for
 recency, relevance, and industry recognition.
 """
 
-from typing import Optional, Dict, List
 from datetime import datetime
+from typing import Dict, List, Optional
 
 
 class CertificationAnalyzer:

@@ -1,11 +1,15 @@
-import uuid
 import logging
-from datetime import datetime, timezone
-from typing import Optional, Dict, Any
+import uuid
+from typing import Any, Dict, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.activity import ActivityLog, ActivityType, ActivitySeverity, ExtendedAuditLog
+from app.models.activity import (
+    ActivityLog,
+    ActivitySeverity,
+    ActivityType,
+    ExtendedAuditLog,
+)
 from app.repositories.base import BaseRepository
 
 logger = logging.getLogger(__name__)

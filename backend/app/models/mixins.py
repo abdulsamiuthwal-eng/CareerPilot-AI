@@ -1,15 +1,16 @@
 import uuid
 from datetime import datetime, timezone
-from typing import Optional, List
+from typing import Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Text,
-    Enum as SAEnum, Float, JSON, BigInteger, event,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, declared_attr
 from sqlalchemy.dialects.postgresql import UUID
-
-from app.core.database import Base
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class TimestampMixin:

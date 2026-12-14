@@ -1,12 +1,11 @@
-import time
 import logging
-from typing import Optional, Dict, Any, List
-from datetime import datetime, timedelta
+from datetime import datetime
+from typing import Any, Dict, List
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import engine, async_session_factory, check_db_health
+from app.core.database import check_db_health, engine
 from app.core.redis import redis_client
 
 logger = logging.getLogger(__name__)

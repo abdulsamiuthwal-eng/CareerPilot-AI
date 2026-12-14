@@ -1,12 +1,13 @@
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
-from datetime import datetime, timezone, timedelta
 import uuid
+from datetime import datetime, timezone
+from unittest.mock import AsyncMock, MagicMock
 
-from app.services.auth import AuthService
-from app.models.user import User, Role, Session, UserStatus
+import pytest
+
 from app.core.security import hash_password
-from app.schemas.auth import RegisterRequest, LoginRequest, UpdateProfileRequest
+from app.models.user import Role, User, UserStatus
+from app.schemas.auth import LoginRequest, RegisterRequest, UpdateProfileRequest
+from app.services.auth import AuthService
 
 
 @pytest.fixture

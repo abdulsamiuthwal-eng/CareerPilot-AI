@@ -1,13 +1,8 @@
-import uuid
 import json
 import time
-from typing import Optional, List, Dict, Any
-
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func
+from typing import Any, Dict, List
 
 from app.services.ai.base_service import AIBaseService
-from app.models.user import User
 
 INTERVIEW_QUESTION_SYSTEM = """You are an expert technical interviewer with 20+ years of experience hiring for top tech companies. Generate interview questions that assess real engineering capability, not memorization."""
 

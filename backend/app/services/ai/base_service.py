@@ -1,19 +1,21 @@
 import json
-import uuid
 import time
-from typing import Optional, Dict, Any, Tuple, List
+import uuid
+from typing import Any, Dict, Tuple
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func
 
-from app.core.config import settings
 from app.models.ai_documents import (
-    PromptTemplate, PromptHistory, ResumeOptimization, AIResumeVersion,
-    CoverLetter, ResumeComparison, DocumentFeedback, AIRecommendation,
-    AIProvider, OptimizationStatus, CoverLetterTone,
+    AIProvider,
+    CoverLetter,
+    OptimizationStatus,
+    PromptHistory,
+    ResumeComparison,
+    ResumeOptimization,
 )
-from app.services.ai.providers import AIFactory, AIProviderBase
 from app.services.ai.prompts import prompt_manager
+from app.services.ai.providers import AIFactory, AIProviderBase
 
 
 class AIBaseService:

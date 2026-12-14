@@ -3,28 +3,28 @@ Resume service layer handling business logic for resume CRUD,
 versioning, search, and file management.
 """
 
-import uuid
-from typing import Optional, List, Tuple
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import List, Optional, Tuple
 
+from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_, desc, func
 from sqlalchemy.orm import selectinload
 
+from app.core.exceptions import AppException, ConflictException, NotFoundException
 from app.models.resume import (
-    Resume, ResumeVersion, ResumeSection, ResumeSkill,
-    ResumeExperience, ResumeEducation, ResumeProject,
-    ResumeCertificate, ResumeLanguage, ResumeAnalytics,
-    FileStorage, ProcessingStatus, StorageProvider,
+    ProcessingStatus,
+    Resume,
+    ResumeVersion,
+    StorageProvider,
 )
-from app.core.exceptions import NotFoundException, ConflictException, AppException
-from app.services.storage.provider import file_manager, FileManager
-from app.services.resume.validator import validate_file, FileValidationError
-from app.services.resume.pipeline import ResumePipeline
 from app.schemas.resume import (
-    ResumeUpdateRequest, ResumeSearchRequest,
+    ResumeSearchRequest,
+    ResumeUpdateRequest,
 )
+from app.services.resume.pipeline import ResumePipeline
+from app.services.resume.validator import FileValidationError, validate_file
+from app.services.storage.provider import file_manager
 
 
 class ResumeService:

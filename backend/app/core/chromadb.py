@@ -1,6 +1,5 @@
 import logging
-from typing import Optional, List, Dict, Any
-from datetime import datetime
+from typing import Dict, List, Optional
 
 from app.core.config import settings
 
@@ -106,8 +105,8 @@ class FAISSVectorStore:
         self._dimension = 384
 
     async def add_vectors(self, ids: List[str], embeddings: List[List[float]], metadatas: Optional[List[Dict]] = None):
-        import numpy as np
         import faiss
+        import numpy as np
         if self._index is None:
             self._dimension = len(embeddings[0])
             self._index = faiss.IndexFlatIP(self._dimension)

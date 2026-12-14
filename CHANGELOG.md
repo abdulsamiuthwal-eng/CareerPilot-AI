@@ -5,6 +5,7 @@ All notable repository, documentation, and tooling updates to **CareerPilot AI**
 ## [Unreleased]
 
 ### Added
+- Unit tests in [`backend/tests/test_security.py`](backend/tests/test_security.py), [`backend/tests/test_exceptions.py`](backend/tests/test_exceptions.py), [`backend/tests/test_schemas.py`](backend/tests/test_schemas.py), and [`backend/tests/test_scoring_engine.py`](backend/tests/test_scoring_engine.py) covering password hashing, JWT roundtrips, API exceptions, Pydantic schema validation, and `ScoringEngine` edge cases.
 - `backend/pytest.ini` enabling `pytest-asyncio` auto mode (`asyncio_mode = auto`) so all async tests run instead of skipping.
 - Unit and API test coverage in [`backend/tests/test_ats_and_api.py`](backend/tests/test_ats_and_api.py) for `ScoringEngine`, `JDAnalyzer`, JWT/password security helpers, and FastAPI health routes.
 - `.gitattributes` and `.editorconfig` for consistent line endings and formatting across Windows and Unix environments.
@@ -16,6 +17,8 @@ All notable repository, documentation, and tooling updates to **CareerPilot AI**
 - Backend setup, database fallback, and test instructions in [`backend/README.md`](backend/README.md).
 
 ### Fixed
+- Guarded `ScoringEngine._clamp_unit` against `None`/`NaN` inputs and fell back to default weights when `custom_weights` sum to `<= 0`.
+- Organized and removed unused imports across backend API routes, core/models/schemas, services, and tests via Ruff (`I`, `F401`).
 - Guarded `AuthService.login` against `None` `failed_login_attempts` counters and fixed `test_register_success` mock sequencing in `backend/tests/test_auth.py`.
 - Fixed `JDAnalyzer` degree regex word boundaries, `_first_match` non-capturing fallback, end-of-string section matching, and `ScoringEngine` defensive weight copying and `[0, 1]` score clamping.
 - Removed 37 unused imports and dead state variables flagged by `oxlint` across frontend pages and layout components.

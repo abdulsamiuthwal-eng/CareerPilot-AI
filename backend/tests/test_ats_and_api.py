@@ -1,18 +1,19 @@
 import math
+
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.core.security import (
-    validate_password_strength,
-    is_common_password,
     create_access_token,
     create_refresh_token,
     decode_token,
+    is_common_password,
+    validate_password_strength,
 )
-from app.services.ats.scoring_engine import ScoringEngine
+from app.main import app
 from app.services.ats.jd_analyzer import JDAnalyzer
+from app.services.ats.scoring_engine import ScoringEngine
 
 
 class TestScoringEngine:

@@ -1,7 +1,7 @@
-import uuid
 import re
-from typing import List, Optional, Dict, Any
+import uuid
 from dataclasses import dataclass, field
+from typing import Any, Dict, List
 
 
 @dataclass

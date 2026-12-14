@@ -4,7 +4,7 @@ language quality, and professional presentation.
 """
 
 import re
-from typing import Optional, Dict, List, Tuple
+from typing import Dict, List
 
 
 class FormattingAnalyzer:

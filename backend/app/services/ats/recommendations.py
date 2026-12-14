@@ -3,7 +3,7 @@ AI Recommendations Engine — generates intelligent, prioritized suggestions
 for improving resume ATS compatibility, structure, and content.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 
 class RecommendationsEngine:

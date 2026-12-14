@@ -1,40 +1,56 @@
 import uuid
-import json
-from typing import Optional, List
 from datetime import datetime, timezone
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.exceptions import NotFoundException, ValidationException
-from app.models.user import User
-from app.models.resume import Resume
 from app.models.ai_documents import (
-    ResumeOptimization, AIResumeVersion, CoverLetter,
-    ResumeComparison, PromptTemplate, PromptHistory,
-    AIRecommendation, OptimizationStatus, AIProvider,
+    CoverLetter,
+    OptimizationStatus,
+    ResumeOptimization,
 )
+from app.models.resume import Resume
+from app.models.user import User
 from app.schemas.ai_documents import (
-    ResumeReviewRequest, ResumeReviewResponse, SectionFeedback,
-    ResumeOptimizeRequest, ResumeOptimizeResponse,
-    ResumeRewriteRequest, ResumeRewriteResponse,
-    ResumeTailorRequest, ResumeTailorResponse,
-    SummaryGenerateRequest, SummaryGenerateResponse,
-    BulletOptimizeRequest, BulletOptimizeResponse,
-    ProjectOptimizeRequest, ProjectOptimizeResponse,
-    SkillOptimizeRequest, SkillOptimizeResponse,
-    CoverLetterGenerateRequest, CoverLetterGenerateResponse,
-    CoverLetterAnalyzeRequest, CoverLetterAnalyzeResponse,
-    DocumentCompareRequest, DocumentCompareResponse,
-    AIHistoryItem, AIHistoryResponse,
-    PromptTemplateResponse, PromptTemplateDetailResponse, TemplatesListResponse,
+    AIHistoryItem,
+    AIHistoryResponse,
     AIProviderEnum,
+    BulletOptimizeRequest,
+    BulletOptimizeResponse,
+    CoverLetterAnalyzeRequest,
+    CoverLetterAnalyzeResponse,
+    CoverLetterGenerateRequest,
+    CoverLetterGenerateResponse,
+    DocumentCompareRequest,
+    DocumentCompareResponse,
+    ProjectOptimizeRequest,
+    ProjectOptimizeResponse,
+    PromptTemplateDetailResponse,
+    PromptTemplateResponse,
+    ResumeOptimizeRequest,
+    ResumeOptimizeResponse,
+    ResumeReviewRequest,
+    ResumeReviewResponse,
+    ResumeRewriteRequest,
+    ResumeRewriteResponse,
+    ResumeTailorRequest,
+    ResumeTailorResponse,
+    SectionFeedback,
+    SkillOptimizeRequest,
+    SkillOptimizeResponse,
+    SummaryGenerateRequest,
+    SummaryGenerateResponse,
+    TemplatesListResponse,
 )
 from app.services.ai.base_service import (
-    ai_resume_service, ai_cover_letter_service, ai_document_service,
+    ai_cover_letter_service,
+    ai_document_service,
+    ai_resume_service,
 )
 from app.services.ai.prompts import prompt_manager
 

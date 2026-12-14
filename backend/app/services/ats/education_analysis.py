@@ -3,8 +3,7 @@ Education Analysis — evaluates degree, institution prestige, relevance,
 and generates an education score.
 """
 
-import re
-from typing import Optional, Dict, List
+from typing import Dict, List
 
 
 class EducationAnalyzer:

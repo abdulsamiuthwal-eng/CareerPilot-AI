@@ -1,17 +1,24 @@
+import enum
 import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Table, Column, Text,
-    Enum as SAEnum, Float, JSON
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    Text,
 )
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
 
 from app.core.database import Base
-import enum
-
 
 # --- Association Tables ---
 user_roles = Table(

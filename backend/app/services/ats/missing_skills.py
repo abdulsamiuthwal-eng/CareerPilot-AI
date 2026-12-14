@@ -3,8 +3,8 @@ Missing Skills Engine — compares resume skills with job description
 requirements and generates prioritized learning recommendations.
 """
 
-from typing import Dict, List, Optional
 from collections import defaultdict
+from typing import Dict, List
 
 
 class MissingSkillsEngine:

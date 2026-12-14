@@ -3,8 +3,8 @@ Document parser for extracting content from PDF, DOCX, and TXT files.
 """
 
 import re
-from typing import Optional, Dict, List, Tuple
 from pathlib import Path
+from typing import Dict, List, Optional
 
 
 class DocumentParser:
@@ -26,6 +26,7 @@ class DocumentParser:
     def _parse_pdf(self, content: bytes) -> Dict:
         try:
             import io
+
             from PyPDF2 import PdfReader
 
             reader = PdfReader(io.BytesIO(content))
@@ -48,6 +49,7 @@ class DocumentParser:
     def _parse_docx(self, content: bytes) -> Dict:
         try:
             import io
+
             from docx import Document
 
             doc = Document(io.BytesIO(content))

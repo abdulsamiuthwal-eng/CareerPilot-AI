@@ -1,17 +1,23 @@
+import enum
 import uuid
-from datetime import datetime, timezone
-from typing import Optional, List
+from datetime import datetime
+from typing import List, Optional
 
 from sqlalchemy import (
-    String, Boolean, DateTime, Integer, ForeignKey, Text,
-    Enum as SAEnum, Float, JSON,
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    String,
+    Text,
 )
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
 
 from app.core.database import Base
-from app.models.mixins import PrimaryKeyMixin, TimestampMixin, TenantMixin
-import enum
+from app.models.mixins import PrimaryKeyMixin, TenantMixin, TimestampMixin
 
 
 class MatchStatus(str, enum.Enum):

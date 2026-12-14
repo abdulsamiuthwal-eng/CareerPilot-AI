@@ -3,8 +3,7 @@ Project Analysis — evaluates project complexity, technology stack,
 innovation, scalability, and overall project quality.
 """
 
-import re
-from typing import Optional, Dict, List
+from typing import Dict, List
 
 
 class ProjectAnalyzer:

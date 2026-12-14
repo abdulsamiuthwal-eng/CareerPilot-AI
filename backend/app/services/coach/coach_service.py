@@ -1,10 +1,7 @@
-import uuid
-import json
 import time
-from typing import Optional, List, Dict, Any
+from typing import Any, Dict, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
 
 from app.models.user import User
 from app.services.ai.base_service import AIBaseService

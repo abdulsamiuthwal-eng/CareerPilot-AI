@@ -4,7 +4,8 @@ using heuristics, regex patterns, and named entity recognition.
 """
 
 import re
-from typing import Optional, List
+from typing import List, Optional
+
 from app.schemas.ats import JobDescriptionCreate
 
 

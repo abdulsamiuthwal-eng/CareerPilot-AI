@@ -1,7 +1,7 @@
-from app.services.rag.embeddings import EmbeddingService, embedding_service
-from app.services.rag.vector_store import VectorStore, VectorStoreFactory
 from app.services.rag.document_processor import DocumentProcessor, document_processor
+from app.services.rag.embeddings import EmbeddingService, embedding_service
 from app.services.rag.retriever import RAGRetriever, rag_retriever
+from app.services.rag.vector_store import VectorStore, VectorStoreFactory
 
 __all__ = [
     "EmbeddingService", "embedding_service",
