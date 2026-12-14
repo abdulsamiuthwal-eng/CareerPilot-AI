@@ -16,6 +16,7 @@ Thank you for your interest in contributing to **CareerPilot AI**!
 cd backend
 pytest
 ruff check .
+ruff check --select I,F401 --fix .
 black --check .
 isort --check-only .
 mypy app --ignore-missing-imports
@@ -29,4 +30,4 @@ npm run build
 ```
 
 ## Commit Style
-Use clear Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`) so CI changelogs remain clean and readable.
+Use clear Conventional Commits (`feat:`, `fix:`, `test:`, `style:`, `docs:`, `refactor:`, `chore:`) so CI changelogs remain clean and readable.
