@@ -61,7 +61,6 @@ services:
       CHROMA_DB_HOST: chromadb_test
       CHROMA_DB_PORT: 8000
       CHROMA_DB_IMPL: chromadb
-      SECRET_KEY: test-secret-key-not-for-production
       ACCESS_TOKEN_EXPIRE_MINUTES: 30
       REFRESH_TOKEN_EXPIRE_DAYS: 7
       ENVIRONMENT: test

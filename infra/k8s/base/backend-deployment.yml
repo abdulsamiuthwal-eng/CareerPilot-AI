@@ -37,6 +37,8 @@ spec:
             - containerPort: 8000
               protocol: TCP
           env:
+            - name: ENVIRONMENT
+              value: production
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

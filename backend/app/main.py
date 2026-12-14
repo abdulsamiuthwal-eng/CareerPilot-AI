@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from app.core.config import settings
+from app.core.config import settings, validate_startup_configuration
 from app.core.database import init_db, close_db
 from app.core.exceptions import AppException
 from app.core.redis import connect_redis, disconnect_redis
@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting CareerPilot AI...")
+    validate_startup_configuration()
     try:
         await init_db()
     except Exception as e:

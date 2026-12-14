@@ -12,7 +12,7 @@ Enterprise AI-powered career intelligence, ATS resume optimization, interview si
 - **Job Matching & Learning Roadmaps** — Skill-gap discovery and personalized career growth roadmaps backed by vector search (`ChromaDB` & `FAISS` + `sentence-transformers`).
 - **Production Infrastructure & Observability** — Multi-environment Docker Compose (`infra/docker/`), Kubernetes manifests (`infra/k8s/base/`), Prometheus/Grafana alerts, Loki/Promtail logging, and GitHub Actions CI/CD (`.github/workflows/ci.yml`).
 
----
+--
 
 ## Tech Stack
 

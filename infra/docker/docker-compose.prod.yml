@@ -108,8 +108,11 @@ services:
       DATABASE_READ_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres-replica:5432/careerpilot
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      ENVIRONMENT: production
       DEBUG: "false"
       LOG_LEVEL: INFO
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
       SENTRY_DSN: ${SENTRY_DSN}
     secrets:
       - jwt_secret
@@ -161,6 +164,9 @@ services:
       DATABASE_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres:5432/careerpilot
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      ENVIRONMENT: production
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
     secrets:
       - jwt_secret
       - encryption_key
@@ -185,6 +191,8 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://careerpilot:${DB_PASSWORD}@postgres:5432/careerpilot
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      ENVIRONMENT: production
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
     secrets:
       - jwt_secret
     depends_on:
