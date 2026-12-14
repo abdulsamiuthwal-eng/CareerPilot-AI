@@ -9,16 +9,23 @@ from typing import Dict, Optional
 from app.services.ats.knowledge_base import DEFAULT_SCORE_WEIGHTS
 
 
-def _clamp_unit(value: float) -> float:
-    """Clamp a normalized score safely into [0.0, 1.0]."""
-    return max(0.0, min(1.0, float(value)))
+def _clamp_unit(value: Optional[float]) -> float:
+    """Clamp a normalized score safely into [0.0, 1.0], guarding None/NaN."""
+    if value is None:
+        return 0.0
+    numeric = float(value)
+    if math.isnan(numeric):
+        return 0.0
+    return max(0.0, min(1.0, numeric))
 
 
 class ScoringEngine:
     def __init__(self, custom_weights: Optional[Dict[str, float]] = None):
-        self.weights = (
-            dict(custom_weights) if custom_weights is not None else DEFAULT_SCORE_WEIGHTS.copy()
-        )
+        if custom_weights is not None:
+            cleaned = {k: max(0.0, float(v)) for k, v in custom_weights.items()}
+            self.weights = cleaned if sum(cleaned.values()) > 0 else DEFAULT_SCORE_WEIGHTS.copy()
+        else:
+            self.weights = DEFAULT_SCORE_WEIGHTS.copy()
         self._normalize_weights()
 
     def _normalize_weights(self):
